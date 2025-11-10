@@ -1,0 +1,31 @@
+@font-face {
+    font-family: 'Jura';
+    font-style: normal;
+    font-weight: 400;
+    src: url('/fonts/static/Jura-Regular.ttf') format('ttf');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Jura';
+    font-style: normal;
+    font-weight: 500;
+    src: url('/fonts/static/Jura-Medium.ttf') format('ttf');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Jura';
+    font-style: normal;
+    font-weight: 600;
+    src: url('/fonts/static/Jura-SemiBold.ttf') format('ttf');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Jura';
+    font-style: normal;
+    font-weight: 700;
+    src: url('/fonts/static/Jura-Bold.ttf') format('ttf');
+    font-display: swap;
+}

@@ -1,0 +1,31 @@
+@font-face {
+    font-family: 'Comfortaa';
+    font-style: normal;
+    font-weight: 400;
+    src: url('./Comfortaa/static/Comfortaa-Regular.ttf') format('ttf');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Comfortaa';
+    font-style: normal;
+    font-weight: 500;
+    src: url('./Comfortaa/static/Comfortaa-Medium.ttf') format('ttf');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Comfortaa';
+    font-style: normal;
+    font-weight: 600;
+    src: url('./Comfortaa/static/Comfortaa-SemiBold.ttf') format('ttf');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Comfortaa';
+    font-style: normal;
+    font-weight: 700;
+    src: url('./Comfortaa/static/Comfortaa-Bold.ttf') format('ttf');
+    font-display: swap;
+}
