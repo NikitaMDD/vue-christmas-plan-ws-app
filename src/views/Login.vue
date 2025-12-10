@@ -45,6 +45,21 @@ const currentStep = ref('start'); // 'start', 'sso', 'login', 'success', 'questi
 // Варианты ответов
 const questions = {
   q1: [
+    { value: 'мужской', text: 'Мужской' },
+    { value: 'женский', text: 'Женский' },
+  ],
+  q2: [
+    { value: 'дома', text: 'Дома' },
+    { value: 'в квартире', text: 'В квартире' },
+    { value: 'на природе', text: 'На природе' },
+  ],
+  q3: [
+    { value: 'в семейном кругу', text: 'В семейном кругу' },
+    { value: 'в путешествии', text: 'В путешествии' },
+    { value: 'в гостях', text: 'В гостях' },
+  ],
+
+  /*q1: [
     { value: 'дома', text: 'Дома' },
     { value: 'в гостях', text: 'В гостях' },
     { value: 'в путешествии', text: 'В путешествии' },
@@ -64,11 +79,11 @@ const questions = {
     { value: 'тихо и спокойно', text: 'Тихо и спокойно' },
     { value: 'сбалансированно', text: 'Сбалансированно' },
     { value: 'активно', text: 'Активно' }
-  ],
-  q5: [
+  ],*/
+  /*q5: [
     { value: 'сентября', text: 'Сентября' },
     { value: 'с выбранного месяца', text: 'С выбранного месяца' },
-  ]
+  ]*/
 }
 
 // ответы
@@ -76,8 +91,11 @@ const answers = ref({
   q1: null,
   q2: null,
   q3: null,
-  q4: null,
-  q5: null
+  /*q1: null,
+  q2: null,
+  q3: null,
+  q4: null,*/
+  //q5: null
 })
 
 // token
@@ -94,7 +112,7 @@ const isFormValid = computed(() => {
 const currentQuestionIndex = ref(0);
 
 // Список вопросов в порядке отображения
-const questionKeys = ['q1', 'q2', 'q3', 'q4', 'q5'];
+const questionKeys = ['q1', 'q2', 'q3', /*'q4', 'q5'*/];
 
 // Текущий вопрос (вычисляется)
 const currentQuestionKey = computed(() => questionKeys[currentQuestionIndex.value]);
@@ -146,8 +164,8 @@ function goBackToChooseEvent() {
     q1: null,
     q2: null,
     q3: null,
-    q4: null,
-    q5: null
+    //q4: null,
+    //q5: null
   };
   submitted.value = false;
 
@@ -257,10 +275,14 @@ const sendQuestions = async (authToken, answers) => {
   const payload = {
     formType: christmas.value ? 1 : 2, // 1 — Рождество, 2 — Новый год
     answers: {
-      2: mapAnswerToId('q1', answers.q1), // PLACE
+      2: mapAnswerToId('q1', answers.q1), // GENDER
+      3: mapAnswerToId('q2', answers.q2), // LOCATION
+      4: mapAnswerToId('q3', answers.q3), // PLACE
+
+      /*2: mapAnswerToId('q1', answers.q1), // PLACE
       3: mapAnswerToId('q2', answers.q2), // LOCATION
       4: mapAnswerToId('q3', answers.q3), // GENDER
-      5: mapAnswerToId('q4', answers.q4), // TYPE
+      5: mapAnswerToId('q4', answers.q4), // TYPE*/
       // q5 (месяц начала) — в текущей логике бэкенда не используется в генерации плана
     }
   };
@@ -554,7 +576,8 @@ const progressPercent = computed(() => {
 });
 
 const progressWidth = computed(() => {
-  return (Object.values(answers.value).filter(val => val !== null).length / 5) * 320;
+  //return (Object.values(answers.value).filter(val => val !== null).length / 5) * 320;
+  return (Object.values(answers.value).filter(val => val !== null).length / 3) * 320;
 });
 
 function snapToNearestMonth() {
@@ -669,7 +692,22 @@ async function installPWA() {
 
 function mapAnswerToId(questionKey, answerValue) {
   const mapping = {
-    'q1': { // PLACE
+    'q1': { // GENDER
+      'мужской': 3,
+      'женский': 4,
+    },
+    'q2': { // LOCATION
+      'дома': 5,
+      'в квартире': 6,
+      'на природе': 7
+    },
+    'q3': { // PLACE
+      'в семейном кругу': 8,
+      'в путешествии': 9,
+      'в гостях': 10,
+    },
+
+    /*'q1': { // PLACE
       'дома': 1,
       'в гостях': 2,
       'в путешествии': 3,
@@ -689,7 +727,7 @@ function mapAnswerToId(questionKey, answerValue) {
       'тихо и спокойно': 1,
       'сбалансированно': 2,
       'активно': 3
-    }
+    }*/
   };
   return mapping[questionKey]?.[answerValue] || null;
 }
@@ -704,6 +742,20 @@ const bgStyle = computed(() => {
   }
   return { bottom: '0' };
 });
+
+function saveNewYear() {
+  console.log('saveNewYear')
+  newYear.value = true;
+  goToStep('survey');
+  sessionStorage.setItem('typePlan', 'newYear');
+}
+
+function saveChristmas() {
+  console.log('saveChristmas')
+  christmas.value = true;
+  goToStep('survey');
+  sessionStorage.setItem('typePlan', 'christmas');
+}
 
 </script>
 
@@ -797,7 +849,7 @@ const bgStyle = computed(() => {
         <!--          <a href="" class="link_green">Я принимаю политику обработки моих персональных данных</a>-->
         <!--        </label>-->
         <!--      </div>-->
-        <button class="btn btn__apple" v-snow @click="loginWith('apple')">Войти с помощью <img class="btn-svg" src="../assets/image/apple-logo.svg" alt="apple-login-sso"></button>
+<!--        <button class="btn btn__apple" v-snow @click="loginWith('apple')">Войти с помощью <img class="btn-svg" src="../assets/image/apple-logo.svg" alt="apple-login-sso"></button>-->
         <button class="btn btn_green" v-snow @click="loginWith('google')">Войти с помощью <img class="btn-svg" src="../assets/image/android-logo.svg" alt="android-login-sso"></button>
         <div class="rules">
           Нажимая на кнопку «Войти с помощью» <br>
@@ -891,11 +943,11 @@ const bgStyle = computed(() => {
           Я готовлюсь к…
         </div>
         <div>
-          <button v-snow class="choose-btn btn christmas" @click="christmas = true;goToStep('survey')">
+          <button v-snow class="choose-btn btn christmas" @click="saveChristmas()">
             <img src="../assets/image/star.svg" alt="">
             Рождеству
           </button>
-          <button v-snow class="choose-btn btn new-year" @click="newYear = true;goToStep('survey')">
+          <button v-snow class="choose-btn btn new-year" @click="saveNewYear()">
             <img src="../assets/image/tree.svg" alt="">
             Новому году
           </button>
@@ -925,11 +977,15 @@ const bgStyle = computed(() => {
         <Transition name="fade" mode="out-in">
           <div class="question" :key="currentQuestionKey">
             <p>
-              <span v-if="currentQuestionKey === 'q1'">Я хочу встретить праздник…</span>
+              <span v-if="currentQuestionKey === 'q1'">Ваш пол?</span>
+              <span v-else-if="currentQuestionKey === 'q2'">Где бы Вы хотели встретить праздник?</span>
+              <span v-else-if="currentQuestionKey === 'q3'">С кем бы Вы хотели встретить праздник?</span>
+
+              <!--<span v-if="currentQuestionKey === 'q1'">Я хочу встретить праздник…</span>
               <span v-else-if="currentQuestionKey === 'q2'">Я живу…</span>
               <span v-else-if="currentQuestionKey === 'q3'">Нас будет…</span>
-              <span v-else-if="currentQuestionKey === 'q4'">Я хотел бы отметить…</span>
-              <span v-else-if="currentQuestionKey === 'q5'">Я хотел бы начать готовиться с…</span>
+              <span v-else-if="currentQuestionKey === 'q4'">Я хотел бы отметить…</span>-->
+<!--              <span v-else-if="currentQuestionKey === 'q5'">Я хотел бы начать готовиться с…</span>-->
             </p>
 
             <div class="question__container">

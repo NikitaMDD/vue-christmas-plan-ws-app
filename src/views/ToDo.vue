@@ -10,6 +10,8 @@ import confetti from 'canvas-confetti'
 const router = useRouter();
 
 const daysLeft = ref(0)
+const typePlan = ref('')
+const typePlanLabel = ref('')
 let intervalId = null
 
 const editingTask = ref(null)
@@ -23,6 +25,18 @@ function calculateDaysUntilChristmas() {
   let christmasDate = new Date(currentYear, 0, 7)
   if (now > christmasDate) {
     christmasDate = new Date(currentYear + 1, 0, 7)
+  }
+  const diffTime = christmasDate - now
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+  daysLeft.value = diffDays
+}
+
+function calculateDaysUntilNewYear() {
+  const now = new Date()
+  const currentYear = now.getFullYear()
+  let christmasDate = new Date(currentYear, 11, 30)
+  if (now > christmasDate) {
+    christmasDate = new Date(currentYear + 1, 11, 30)
   }
   const diffTime = christmasDate - now
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
@@ -378,12 +392,28 @@ const saveEdit = () => {
 }
 
 onMounted(async () => {
-  calculateDaysUntilChristmas()
-  intervalId = setInterval(calculateDaysUntilChristmas, 60 * 60 * 1000)
+
+  typePlan.value = sessionStorage.getItem('typePlan')
+
+  console.log('typePlan')
+  console.log(typePlan.value)
+
+  if( typePlan.value === 'newYear' ) {
+    typePlanLabel.value = 'Нового Года'
+    calculateDaysUntilNewYear()
+    intervalId = setInterval(calculateDaysUntilNewYear, 60 * 60 * 1000)
+  }
+  else if( typePlan.value === 'christmas' ) {
+    typePlanLabel.value = 'Рождества'
+    calculateDaysUntilChristmas()
+    intervalId = setInterval(calculateDaysUntilChristmas, 60 * 60 * 1000)
+  }
+
   // await loginAuth('test123', 'test123')
   const savedToken = sessionStorage.getItem('authToken');
   if (savedToken) {
     authToken.value = savedToken;
+    successLogin.value = true;
   }
   await getListAll()
   console.log(periodsForSelectedMonth.value);
@@ -752,6 +782,43 @@ const exit = () => {
   });
 }
 
+const retry = async () => {
+  try {
+    const response = await fetch('https://christmas.klepikov.ws/mobile-api/plan/reload/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-AUTH-TOKEN': authToken.value
+      },
+      body: {}
+    });
+
+    console.log('response')
+    console.log(response)
+
+    if (response.ok) {
+      /*const result = await response.json();
+      submitted.value = true;*/
+
+      const jsonData = await response.json();
+      console.log('Fetched data:', jsonData);
+
+      if( jsonData['STATUS'] === "SUCCESS" ) {
+        router.push('/').catch(err => {
+          if (err.name !== 'NavigationDuplicated') {
+            console.warn('Navigation error:', err);
+          }
+        });
+      }
+
+    } else {
+      console.error('Ошибка сохранения:', response.status, await response.text());
+    }
+  } catch (error) {
+    console.error('Сетевая ошибка при отправке:', error);
+  }
+}
+
 </script>
 
 <template>
@@ -770,7 +837,7 @@ const exit = () => {
       <div class="counter">{{ daysLeft }}</div>
       <span class="text text_medium">
         {{ daysLeft === 1 ? 'день' : daysLeft % 10 >= 2 && daysLeft % 10 <= 4 && (daysLeft % 100 < 10 || daysLeft % 100 >= 20) ? 'дня' : 'дней' }}
-        до Рождества
+        до {{ typePlanLabel }}
       </span>
     </div>
 
@@ -855,6 +922,8 @@ const exit = () => {
       </div>
     </div>
 
+
+
     <div v-else-if="successLogin && !planData" class="loading">
       Загрузка плана...
     </div>
@@ -862,6 +931,7 @@ const exit = () => {
     <div v-else-if="!successLogin" class="error">
       Не удалось авторизоваться.
     </div>
+
 
     <div v-if="totalTasks > 0" class="progress-bar" @click="openAddTaskModal">
       <div>
@@ -1005,7 +1075,7 @@ const exit = () => {
               </div>
             </div>
           </div>
-          <div class="settings__item">
+          <div class="settings__item" @click="modalConfig.mode = 'confirm-retry'; modalConfig.title='Сформировать план заново'">
             <div class="settings__cont">
               <img class="settings-logo" src="../assets/image/reload.svg" alt="">
               <div class="settings__text">
@@ -1030,6 +1100,27 @@ const exit = () => {
           <div
               class="btn modal__btn service-main_button"
               @click="exit"
+              id="quest-footer-btn"
+              v-snow
+          >
+            Да
+          </div>
+          <div
+              class="modal__btn modal__btn-back service-main_button"
+              @click="modalConfig.mode = 'profile'; modalConfig.title='Профиль'"
+              id="quest-footer-btn-reset"
+          >
+            Отмена
+          </div>
+        </div>
+      </div>
+
+      <div v-if="modalConfig.mode === 'confirm-retry'" class="modal-profile">
+        <div class="confirm-delete">
+          <div class="confirm-delete__text">Вы действительно хотите сформировать план заново?</div>
+          <div
+              class="btn modal__btn service-main_button"
+              @click="retry"
               id="quest-footer-btn"
               v-snow
           >
